@@ -63,7 +63,9 @@ if(ONEKVM_CUBERITE_SOURCE)
   add_custom_command(
     OUTPUT "${_cuberite_bin}"
     COMMAND ${CMAKE_COMMAND} ${_cuberite_args}
-    COMMAND ${CMAKE_COMMAND} --build "${CMAKE_BINARY_DIR}/cuberite"
+    COMMAND ${CMAKE_COMMAND} -E env
+            "PATH=${CMAKE_BINARY_DIR}/host-tools:$ENV{PATH}"
+            ${CMAKE_COMMAND} --build "${CMAKE_BINARY_DIR}/cuberite"
     DEPENDS "${ONEKVM_CUBERITE_SOURCE}/CMakeLists.txt"
     VERBATIM
     USES_TERMINAL)
