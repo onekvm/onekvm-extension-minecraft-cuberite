@@ -1,0 +1,11 @@
+/build/
+/cmake-build-*/
+/onekvm-cuberite
+/compile_commands.json
+/manifest.json
+*.ipk
+*.ipks
+.DS_Store
+*.swp
+*.swo
+*~

@@ -1,0 +1,10 @@
+This extension includes Cuberite, a lightweight Minecraft server.
+Cuberite is available under the Apache License, Version 2.0. The license
+text is installed as LICENSES/Cuberite-Apache-2.0.txt.
+
+Cuberite vendors additional libraries in its source tree, including Lua,
+SQLite, SQLiteCpp, mbedTLS, libevent, fmt, jsoncpp, libdeflate, expat,
+TCLAP, and tolua++. Those remain under their upstream licenses.
+
+The OneKVM controller, settings page, and packaging rules in this
+repository are GNU General Public License v3.0 only. See LICENSE.

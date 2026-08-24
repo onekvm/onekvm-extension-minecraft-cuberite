@@ -1,0 +1,49 @@
+# OneKVM Cuberite 扩展
+
+[English](README.md) | 简体中文
+
+在 OneKVM 设备上运行 [Cuberite](https://cuberite.org/) Minecraft 服务器。
+Cuberite 支持 Minecraft 1.8–1.12.2。世界数据保存在扩展数据目录。这是设备
+端游戏服务器，不会替代被控主机的 HDMI 采集。
+
+NanoKVM 只有 256 MiB 内存，整机扩展预算 64 MiB。本扩展准入 32 MiB，工作
+进程上限 64 MiB / 60% CPU。请把视距保持在 4，玩家不超过两人。
+
+> **打包：** 本仓库只有源码。正式 IPK 由 `onekvm-distro` 构建。Cuberite
+> 不进入默认镜像。
+
+## 功能
+
+- 在插件页启用或关闭服务器
+- 可配置监听端口、人数上限、视距和正版验证
+- 仅一个主世界和 Core 插件，关闭出生点预生成
+- 世界和 `settings.ini` 持久化在 `$ONEKVM_EXTENSION_DATA`
+
+## 构建
+
+本机测试不需要 Cuberite 源码树：
+
+```sh
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+OpenEmbedded 配方会编译 Cuberite，并安装为 `server/Cuberite`。SG2002
+构建从 `onekvm-extension.bbclass` 继承 `-mno-fence-tso`。
+
+## 安装与启用
+
+软件包名称是 `onekvm-extension-cuberite`。安装 IPK 后：
+
+```sh
+onekvm-plugin-manager enable cuberite
+onekvm-plugin-manager disable cuberite
+```
+
+用 1.12.2（或 1.8–1.12.2）客户端连接设备地址上的配置端口（默认 25565）。
+
+## 许可证
+
+GNU General Public License v3.0，见 [LICENSE](LICENSE)。Cuberite 为
+Apache-2.0，见 [LICENSES/Cuberite-Apache-2.0.txt](LICENSES/Cuberite-Apache-2.0.txt)。
