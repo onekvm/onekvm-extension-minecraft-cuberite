@@ -33,18 +33,42 @@ if(ONEKVM_CUBERITE_SOURCE)
   if(NOT EXISTS "${ONEKVM_CUBERITE_SOURCE}/CMakeLists.txt")
     message(FATAL_ERROR "ONEKVM_CUBERITE_SOURCE has no CMakeLists.txt: ${ONEKVM_CUBERITE_SOURCE}")
   endif()
-  set(BUILD_TOOLS OFF CACHE BOOL "Cuberite extra tools" FORCE)
-  set(BUILD_UNSTABLE_TOOLS OFF CACHE BOOL "Cuberite unstable tools" FORCE)
-  set(NO_NATIVE_OPTIMIZATION ON CACHE BOOL "Cuberite portable codegen" FORCE)
-  set(PRECOMPILE_HEADERS OFF CACHE BOOL "Cuberite PCH" FORCE)
-  set(SELF_TEST OFF CACHE BOOL "Cuberite tests" FORCE)
-  set(UNITY_BUILDS ON CACHE BOOL "Cuberite unity builds" FORCE)
-  set(WHOLE_PROGRAM_OPTIMISATION OFF CACHE BOOL "Cuberite LTO" FORCE)
-  set(CMAKE_C_FLAGS_RELEASE "-O1 -DNDEBUG" CACHE STRING "" FORCE)
-  set(CMAKE_CXX_FLAGS_RELEASE "-O1 -DNDEBUG" CACHE STRING "" FORCE)
-  add_subdirectory("${ONEKVM_CUBERITE_SOURCE}" "${CMAKE_BINARY_DIR}/cuberite"
-    EXCLUDE_FROM_ALL)
-  install(TARGETS Cuberite RUNTIME DESTINATION server)
+  # Cuberite does add_executable(${CMAKE_PROJECT_NAME}). Nesting it would
+  # name the server after this extension project. Keep a separate cmake tree.
+  set(_cuberite_bin "${CMAKE_BINARY_DIR}/cuberite/Server/Cuberite")
+  set(_cuberite_args
+    -S "${ONEKVM_CUBERITE_SOURCE}"
+    -B "${CMAKE_BINARY_DIR}/cuberite"
+    -DCMAKE_BUILD_TYPE=Release
+    -DNO_NATIVE_OPTIMIZATION=ON
+    -DWHOLE_PROGRAM_OPTIMISATION=OFF
+    -DPRECOMPILE_HEADERS=OFF
+    -DUNITY_BUILDS=ON
+    -DBUILD_TOOLS=OFF
+    -DBUILD_UNSTABLE_TOOLS=OFF
+    -DSELF_TEST=OFF
+    "-DCMAKE_C_FLAGS=${CMAKE_C_FLAGS}"
+    "-DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}"
+    "-DCMAKE_EXE_LINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS}"
+    "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
+    "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
+    "-DCMAKE_C_FLAGS_RELEASE=-O1 -DNDEBUG"
+    "-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG")
+  if(CMAKE_TOOLCHAIN_FILE)
+    list(APPEND _cuberite_args "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}")
+  endif()
+  if(CMAKE_SYSROOT)
+    list(APPEND _cuberite_args "-DCMAKE_SYSROOT=${CMAKE_SYSROOT}")
+  endif()
+  add_custom_command(
+    OUTPUT "${_cuberite_bin}"
+    COMMAND ${CMAKE_COMMAND} ${_cuberite_args}
+    COMMAND ${CMAKE_COMMAND} --build "${CMAKE_BINARY_DIR}/cuberite"
+    DEPENDS "${ONEKVM_CUBERITE_SOURCE}/CMakeLists.txt"
+    VERBATIM
+    USES_TERMINAL)
+  add_custom_target(cuberite-server ALL DEPENDS "${_cuberite_bin}")
+  install(PROGRAMS "${_cuberite_bin}" DESTINATION server)
   install(FILES
     "${ONEKVM_CUBERITE_SOURCE}/Server/brewing.txt"
     "${ONEKVM_CUBERITE_SOURCE}/Server/crafting.txt"
