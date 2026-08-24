@@ -355,8 +355,6 @@ static bool CopyDir(const char *from, const char *to) {
 }
 
 static bool CopyTree(const char *from, const char *to) {
-  if (Exists(to))
-    return true;
   struct stat st;
   if (stat(from, &st) < 0) {
     fprintf(stderr, "missing packaged file %s\n", from);
@@ -369,6 +367,8 @@ static bool CopyTree(const char *from, const char *to) {
     }
     return true;
   }
+  if (Exists(to))
+    return true;
   if (!CopyFile(from, to)) {
     fprintf(stderr, "copy file %s -> %s: %s\n", from, to, strerror(errno));
     return false;
@@ -523,7 +523,7 @@ static int Run(void) {
     return 1;
   }
   execl(binary, "Cuberite", "--no-output-buffering", "--no-log-file",
-        (char *)NULL);
+        "--detached", (char *)NULL);
   fprintf(stderr, "exec Cuberite: %s\n", strerror(errno));
   return 1;
 }
