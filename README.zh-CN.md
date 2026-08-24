@@ -6,7 +6,7 @@
 Cuberite 支持 Minecraft 1.8–1.12.2。世界数据保存在扩展数据目录。这是设备
 端游戏服务器，不会替代被控主机的 HDMI 采集。
 
-NanoKVM 只有 256 MiB 内存，整机扩展预算 64 MiB。本扩展准入 32 MiB，工作
+NanoKVM 只有 256 MiB 内存，整机扩展预算 64 MiB。本扩展准入 24 MiB，工作
 进程上限 64 MiB / 60% CPU。请把视距保持在 4，玩家不超过两人。
 
 > **打包：** 本仓库只有源码。正式 IPK 由 `onekvm-distro` 构建。Cuberite
