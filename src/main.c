@@ -327,6 +327,8 @@ static bool CopyFile(const char *from, const char *to) {
 static bool CopyTree(const char *from, const char *to);
 
 static bool CopyDir(const char *from, const char *to) {
+  if (!MkdirParents(to))
+    return false;
   if (mkdir(to, 0750) < 0 && errno != EEXIST)
     return false;
   DIR *dir = opendir(from);
