@@ -362,9 +362,18 @@ static bool CopyTree(const char *from, const char *to) {
     fprintf(stderr, "missing packaged file %s\n", from);
     return false;
   }
-  if (S_ISDIR(st.st_mode))
-    return CopyDir(from, to);
-  return CopyFile(from, to);
+  if (S_ISDIR(st.st_mode)) {
+    if (!CopyDir(from, to)) {
+      fprintf(stderr, "copy dir %s -> %s: %s\n", from, to, strerror(errno));
+      return false;
+    }
+    return true;
+  }
+  if (!CopyFile(from, to)) {
+    fprintf(stderr, "copy file %s -> %s: %s\n", from, to, strerror(errno));
+    return false;
+  }
+  return true;
 }
 
 static bool Join(char *out, size_t cap, const char *a, const char *b) {
