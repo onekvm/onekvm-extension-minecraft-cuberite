@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(onekvm_cuberite LANGUAGES C CXX)
+project(onekvm_cuberite LANGUAGES C)
 
 set(ONEKVM_EXTENSION_VERSION "0.0.0-dev" CACHE STRING
   "OneKVM extension version written to manifest.json")
@@ -8,14 +8,10 @@ set(ONEKVM_EXTENSION_ARCH "unknown" CACHE STRING
 set(ONEKVM_CUBERITE_SOURCE "" CACHE PATH
   "Cuberite source tree. Empty skips the game server binary (host tests).")
 
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(JSON_C REQUIRED IMPORTED_TARGET json-c)
 
-add_executable(onekvm-cuberite src/main.cpp)
+add_executable(onekvm-cuberite src/main.c)
 target_compile_options(onekvm-cuberite PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(onekvm-cuberite PRIVATE PkgConfig::JSON_C)
 
