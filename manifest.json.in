@@ -125,7 +125,7 @@
     }
   },
   "secret_fields": [],
-  "memory_budget": "24M",
+  "memory_budget": "20M",
   "resource_limits": {
     "memory_max": "64M",
     "cpu_quota": "60%",

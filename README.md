@@ -8,7 +8,7 @@ extension data directory. This is a device-side game server; it does not
 replace HDMI capture of the attached PC.
 
 NanoKVM has 256 MiB of RAM and a 64 MiB machine-wide extension budget.
-This extension admits 24 MiB and caps the worker at 64 MiB / 60% CPU.
+This extension admits 20 MiB and caps the worker at 64 MiB / 60% CPU.
 Keep view distance at 4 and at most two players.
 
 > **Packaging:** this repository is source only. Formal IPK packages are
