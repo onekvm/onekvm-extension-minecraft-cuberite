@@ -1,6 +1,6 @@
 /build/
 /cmake-build-*/
-/onekvm-cuberite
+/onekvm-minecraft-cuberite
 /compile_commands.json
 /manifest.json
 *.ipk

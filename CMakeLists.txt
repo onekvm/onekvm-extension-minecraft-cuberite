@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(onekvm_cuberite LANGUAGES C)
+project(onekvm_minecraft_cuberite LANGUAGES C)
 
 set(ONEKVM_EXTENSION_VERSION "0.0.0-dev" CACHE STRING
   "OneKVM extension version written to manifest.json")
@@ -11,16 +11,16 @@ set(ONEKVM_CUBERITE_SOURCE "" CACHE PATH
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(JSON_C REQUIRED IMPORTED_TARGET json-c)
 
-add_executable(onekvm-cuberite src/main.c)
-target_compile_options(onekvm-cuberite PRIVATE -Wall -Wextra -Wpedantic)
-target_link_libraries(onekvm-cuberite PRIVATE PkgConfig::JSON_C)
+add_executable(onekvm-minecraft-cuberite src/main.c)
+target_compile_options(onekvm-minecraft-cuberite PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(onekvm-minecraft-cuberite PRIVATE PkgConfig::JSON_C)
 
 set(VERSION "${ONEKVM_EXTENSION_VERSION}")
 set(ARCH "${ONEKVM_EXTENSION_ARCH}")
 configure_file(manifest.json.in manifest.json @ONLY)
 
-install(TARGETS onekvm-cuberite RUNTIME DESTINATION bin)
-install(FILES web/page.js DESTINATION web)
+install(TARGETS onekvm-minecraft-cuberite RUNTIME DESTINATION bin)
+install(FILES web/page.js web/minecraft.svg DESTINATION web)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/manifest.json" DESTINATION .)
 install(FILES LICENSE NOTICE DESTINATION .)
 install(FILES LICENSES/Cuberite-Apache-2.0.txt DESTINATION LICENSES)
@@ -91,5 +91,5 @@ include(CTest)
 if(BUILD_TESTING)
   add_test(NAME controller-protocol
     COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/controller-test.sh
-            $<TARGET_FILE:onekvm-cuberite>)
+            $<TARGET_FILE:onekvm-minecraft-cuberite>)
 endif()

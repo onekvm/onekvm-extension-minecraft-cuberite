@@ -6,5 +6,8 @@ Cuberite vendors additional libraries in its source tree, including Lua,
 SQLite, SQLiteCpp, mbedTLS, libevent, fmt, jsoncpp, libdeflate, expat,
 TCLAP, and tolua++. Those remain under their upstream licenses.
 
+web/minecraft.svg is an original grass-block mark drawn for this
+extension. It is not Mojang or Microsoft artwork.
+
 The OneKVM controller, settings page, and packaging rules in this
 repository are GNU General Public License v3.0 only. See LICENSE.

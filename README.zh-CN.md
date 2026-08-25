@@ -1,4 +1,4 @@
-# OneKVM Cuberite 扩展
+# OneKVM Minecraft（Cuberite）扩展
 
 [English](README.md) | 简体中文
 
@@ -14,6 +14,7 @@ NanoKVM 只有 256 MiB 内存，整机扩展预算 64 MiB。本扩展准入 24 M
 
 ## 功能
 
+- 草方块插件图标（`web/minecraft.svg`）
 - 在插件页启用或关闭服务器
 - 可配置监听端口、人数上限、视距和正版验证
 - 仅一个主世界和 Core 插件，关闭出生点预生成
@@ -34,11 +35,11 @@ OpenEmbedded 配方会编译 Cuberite，并安装为 `server/Cuberite`。SG2002
 
 ## 安装与启用
 
-软件包名称是 `onekvm-extension-cuberite`。安装 IPK 后：
+软件包名称是 `onekvm-extension-minecraft-cuberite`。安装 IPK 后：
 
 ```sh
-onekvm-plugin-manager enable cuberite
-onekvm-plugin-manager disable cuberite
+onekvm-plugin-manager enable minecraft-cuberite
+onekvm-plugin-manager disable minecraft-cuberite
 ```
 
 用 1.12.2（或 1.8–1.12.2）客户端连接设备地址上的配置端口（默认 25565）。

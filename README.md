@@ -1,4 +1,4 @@
-# OneKVM Cuberite extension
+# OneKVM Minecraft (Cuberite) extension
 
 English | [简体中文](README.zh-CN.md)
 
@@ -16,6 +16,7 @@ Keep view distance at 4 and at most two players.
 
 ## Features
 
+- Grass-block plugin icon (`web/minecraft.svg`)
 - Enable or disable the server from the plugin page
 - Configurable listen port, player cap, view distance, and online mode
 - One overworld, Core plugin only, spawn pregeneration off
@@ -36,11 +37,11 @@ SG2002 builds inherit `-mno-fence-tso` from `onekvm-extension.bbclass`.
 
 ## Install and enable
 
-The package name is `onekvm-extension-cuberite`. Install the IPK, then:
+The package name is `onekvm-extension-minecraft-cuberite`. Install the IPK, then:
 
 ```sh
-onekvm-plugin-manager enable cuberite
-onekvm-plugin-manager disable cuberite
+onekvm-plugin-manager enable minecraft-cuberite
+onekvm-plugin-manager disable minecraft-cuberite
 ```
 
 Connect a 1.12.2 (or 1.8–1.12.2) client to the device address on the

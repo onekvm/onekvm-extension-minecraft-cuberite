@@ -17,7 +17,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-static const char kExtensionID[] = "cuberite";
+static const char kExtensionID[] = "minecraft-cuberite";
 static const int kDefaultPort = 25565;
 static const int kDefaultMaxPlayers = 2;
 static const int kDefaultViewDistance = 4;
@@ -106,7 +106,8 @@ static json_object *EnsureAction(void) {
   json_object_object_add(action, "type", json_object_new_string("ensure"));
   json_object_object_add(action, "name", json_object_new_string("server"));
   json_object *command = json_object_new_array();
-  json_object_array_add(command, json_object_new_string("bin/onekvm-cuberite"));
+  json_object_array_add(command,
+                       json_object_new_string("bin/onekvm-minecraft-cuberite"));
   json_object_array_add(command, json_object_new_string("--run"));
   json_object_object_add(action, "command", command);
   json_object_object_add(action, "restart",
@@ -535,6 +536,7 @@ int main(int argc, char **argv) {
     return Controller();
   if (argc == 2 && strcmp(argv[1], "--run") == 0)
     return Run();
-  fprintf(stderr, "usage: onekvm-cuberite [--health|--controller|--run]\n");
+  fprintf(stderr,
+          "usage: onekvm-minecraft-cuberite [--health|--controller|--run]\n");
   return 2;
 }

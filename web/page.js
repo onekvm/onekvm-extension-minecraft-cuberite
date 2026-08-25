@@ -4,7 +4,7 @@
   const { NAlert, NButton, NInputNumber, NSwitch } = runtime.naive
   const labels = runtime.i18n.createMessages({
     default: {
-      title: 'Cuberite',
+      title: 'Minecraft',
       description: 'Lightweight Minecraft 1.8–1.12.2 server. Connect to this device on the listen port. Keep view distance low on NanoKVM.',
       enabled: 'Minecraft server',
       port: 'Listen port',
@@ -18,7 +18,7 @@
       hint: 'Use a 1.12.2 (or 1.8–1.12.2) client. The world is stored in this extension’s data directory.',
     },
     zh: {
-      title: 'Cuberite',
+      title: 'Minecraft',
       description: '轻量 Minecraft 1.8–1.12.2 服务器。用监听端口连接本机。NanoKVM 上请把视距压低。',
       enabled: 'Minecraft 服务器',
       port: '监听端口',
@@ -32,7 +32,7 @@
       hint: '请使用 1.12.2（或 1.8–1.12.2）客户端。世界保存在本扩展的数据目录。',
     },
     'zh-TW': {
-      title: 'Cuberite',
+      title: 'Minecraft',
       description: '輕量 Minecraft 1.8–1.12.2 伺服器。用監聽連接埠連到本機。NanoKVM 上請把視距壓低。',
       enabled: 'Minecraft 伺服器',
       port: '監聽連接埠',
@@ -48,7 +48,7 @@
   })
 
   const Page = defineComponent({
-    name: 'CuberitePage',
+    name: 'MinecraftCuberitePage',
     props: { host: { type: Object, required: true } },
     setup(props) {
       const initial = props.host.extension.value.settings
@@ -144,7 +144,7 @@
     },
   })
 
-  runtime.register('cuberite', {
+  runtime.register('minecraft-cuberite', {
     apiVersion: 1,
     component: Page,
     styles: [`

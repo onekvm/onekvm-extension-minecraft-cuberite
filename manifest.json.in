@@ -1,18 +1,18 @@
 {
   "manifest_version": 1,
-  "id": "cuberite",
+  "id": "minecraft-cuberite",
   "i18n": {
     "default": {
-      "name": "Cuberite",
-      "description": "Lightweight Minecraft server (1.8–1.12.2) for the OneKVM device. World data stays on the device; keep the view distance low."
+      "name": "Minecraft",
+      "description": "Cuberite Minecraft server (1.8–1.12.2) on the OneKVM device. World data stays on the device; keep the view distance low."
     },
     "zh": {
-      "name": "Cuberite",
-      "description": "在 OneKVM 设备上运行轻量 Minecraft 服务器（1.8–1.12.2）。存档留在设备上，请把视距压低。"
+      "name": "Minecraft",
+      "description": "在 OneKVM 设备上用 Cuberite 跑 Minecraft 服务器（1.8–1.12.2）。存档留在设备上，请把视距压低。"
     },
     "zh-TW": {
-      "name": "Cuberite",
-      "description": "在 OneKVM 裝置上執行輕量 Minecraft 伺服器（1.8–1.12.2）。世界資料留在裝置上，請把視距壓低。"
+      "name": "Minecraft",
+      "description": "在 OneKVM 裝置上用 Cuberite 跑 Minecraft 伺服器（1.8–1.12.2）。世界資料留在裝置上，請把視距壓低。"
     }
   },
   "version": "@VERSION@",
@@ -20,8 +20,8 @@
   "architecture": "@ARCH@",
   "kind": "service",
   "author": "OneKVM",
-  "homepage": "https://github.com/onekvm/onekvm-extension-cuberite",
-  "entrypoint": "bin/onekvm-cuberite",
+  "homepage": "https://github.com/onekvm/onekvm-extension-minecraft-cuberite",
+  "entrypoint": "bin/onekvm-minecraft-cuberite",
   "permissions": ["network"],
   "capabilities": [],
   "default_enabled": false,
@@ -42,16 +42,16 @@
       }
     }
   }],
-  "icon": {"source": "lucide", "name": "box"},
+  "icon": {"source": "custom", "path": "web/minecraft.svg"},
   "page": {
-    "title": "Cuberite",
+    "title": "Minecraft",
     "renderer": "vue",
     "entrypoint": "web/page.js",
-    "icon": {"source": "lucide", "name": "box"}
+    "icon": {"source": "custom", "path": "web/minecraft.svg"}
   },
   "controller": {
     "runtime": "executable",
-    "entrypoint": "bin/onekvm-cuberite",
+    "entrypoint": "bin/onekvm-minecraft-cuberite",
     "arguments": ["--controller"],
     "timeout_seconds": 5
   },
@@ -131,7 +131,7 @@
   },
   "healthcheck": {
     "type": "exec",
-    "command": ["bin/onekvm-cuberite", "--health"],
+    "command": ["bin/onekvm-minecraft-cuberite", "--health"],
     "timeout_seconds": 5
   }
 }
