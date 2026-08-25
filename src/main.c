@@ -1,5 +1,7 @@
 #define _GNU_SOURCE
 
+#include "log.h"
+
 #include <json-c/json.h>
 
 #include <arpa/inet.h>
@@ -523,10 +525,7 @@ static int Run(void) {
     fprintf(stderr, "chdir %s: %s\n", data_dir, strerror(errno));
     return 1;
   }
-  execl(binary, "Cuberite", "--no-output-buffering", "--no-log-file",
-        "--detached", (char *)NULL);
-  fprintf(stderr, "exec Cuberite: %s\n", strerror(errno));
-  return 1;
+  return RunLogServer(binary);
 }
 
 int main(int argc, char **argv) {

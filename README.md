@@ -17,6 +17,7 @@ Keep view distance at 4 and at most two players.
 ## Features
 
 - Grass-block plugin icon (`web/minecraft.svg`)
+- Live server log on the plugin page
 - Enable or disable the server from the plugin page
 - Configurable listen port, player cap, view distance, and online mode
 - One overworld, Core plugin only, spawn pregeneration off

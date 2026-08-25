@@ -55,6 +55,9 @@
     "arguments": ["--controller"],
     "timeout_seconds": 5
   },
+  "routes": [
+    {"path": "log", "backend": "unix", "socket": "log.sock", "auth": "session"}
+  ],
   "methods": {
     "status": {"available_when_disabled": true}
   },

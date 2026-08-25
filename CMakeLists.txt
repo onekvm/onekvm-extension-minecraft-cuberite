@@ -11,7 +11,7 @@ set(ONEKVM_CUBERITE_SOURCE "" CACHE PATH
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(JSON_C REQUIRED IMPORTED_TARGET json-c)
 
-add_executable(onekvm-minecraft-cuberite src/main.c)
+add_executable(onekvm-minecraft-cuberite src/main.c src/log.c)
 target_compile_options(onekvm-minecraft-cuberite PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(onekvm-minecraft-cuberite PRIVATE PkgConfig::JSON_C)
 
