@@ -22,6 +22,15 @@ S = "${UNPACKDIR}/extension"
 inherit cmake pkgconfig onekvm-extension
 
 DEPENDS += "json-c"
+# Cuberite is a sibling source tree rather than ${S}; extend OE's standard
+# debug path remapping so its binary and split debug symbols stay reproducible.
+CFLAGS:append = " -ffile-prefix-map=${UNPACKDIR}=${TARGET_DBGSRC_DIR}"
+CXXFLAGS:append = " -ffile-prefix-map=${UNPACKDIR}=${TARGET_DBGSRC_DIR}"
+
+# Cuberite's unity generator writes absolute #include paths into generated
+# translation units copied to the optional source package.  Runtime and debug
+# binaries are remapped above; only those generated source files are exempt.
+INSANE_SKIP:${PN}-src += "buildpaths"
 
 ONEKVM_EXTENSION_ID = "minecraft-cuberite"
 ONEKVM_EXTENSION_API_VERSION = "2"
