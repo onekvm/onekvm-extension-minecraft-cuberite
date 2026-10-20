@@ -39,8 +39,8 @@ OpenEmbedded 配方会编译 Cuberite，并安装为 `server/Cuberite`。SG2002
 软件包名称是 `onekvm-extension-minecraft-cuberite`。安装 IPK 后：
 
 ```sh
-onekvm-plugin-manager enable minecraft-cuberite
-onekvm-plugin-manager disable minecraft-cuberite
+onekvm-extension enable minecraft-cuberite
+onekvm-extension disable minecraft-cuberite
 ```
 
 用 1.12.2（或 1.8–1.12.2）客户端连接设备地址上的配置端口（默认 25565）。

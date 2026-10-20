@@ -41,8 +41,8 @@ SG2002 builds inherit `-mno-fence-tso` from `onekvm-extension.bbclass`.
 The package name is `onekvm-extension-minecraft-cuberite`. Install the IPK, then:
 
 ```sh
-onekvm-plugin-manager enable minecraft-cuberite
-onekvm-plugin-manager disable minecraft-cuberite
+onekvm-extension enable minecraft-cuberite
+onekvm-extension disable minecraft-cuberite
 ```
 
 Connect a 1.12.2 (or 1.8–1.12.2) client to the device address on the

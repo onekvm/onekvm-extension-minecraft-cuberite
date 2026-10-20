@@ -205,7 +205,7 @@
           h('span', labels.view),
           h(NInputNumber, { value: viewDistance.value, min: 2, max: 8, precision: 0, 'onUpdate:value': (value) => { viewDistance.value = value ?? 4 } }),
         ]),
-        h('label', { class: 'cuberite-row cuberite-switch' }, [
+        h('label', { class: 'cuberite-row' }, [
           h('span', labels.auth),
           h(NSwitch, { value: authenticate.value, 'onUpdate:value': (value) => { authenticate.value = value } }),
         ]),
@@ -235,6 +235,7 @@
       .cuberite-page { display: grid; gap: 14px; }
       .cuberite-page h2, .cuberite-page p { margin: 0; }
       .cuberite-row { display: grid; gap: 7px; }
+      .cuberite-row .n-switch { justify-self: start; }
       .cuberite-row > span { font-size: 13px; font-weight: 600; }
       .cuberite-switch { grid-template-columns: 1fr auto; align-items: center; }
       .cuberite-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
