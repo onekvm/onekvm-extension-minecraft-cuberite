@@ -6,7 +6,7 @@ LIC_FILES_CHKSUM = "\
     file://LICENSE;md5=1ebbd3e34237af26da5dc08a4e440464 \
     file://${ONEKVM_CUBERITE_SOURCE}/LICENSE;md5=293baa23420e0385ff345343170fddeb \
 "
-PR = "r2"
+PR = "r3"
 
 ONEKVM_COMPONENT_GIT_URI ??= "git://github.com/onekvm/onekvm-extension-minecraft-cuberite.git;protocol=https;branch=main"
 ONEKVM_COMPONENT_SRCREV ??= ""
