@@ -4,15 +4,15 @@
   "i18n": {
     "default": {
       "name": "Minecraft",
-      "description": "Cuberite Minecraft server (1.8–1.12.2) on the OneKVM device. World data stays on the device; keep the view distance low."
+      "description": "Lightweight Minecraft 1.8–1.12.2 server. Keep the view distance low."
     },
     "zh": {
       "name": "Minecraft",
-      "description": "在 OneKVM 设备上用 Cuberite 跑 Minecraft 服务器（1.8–1.12.2）。存档留在设备上，请把视距压低。"
+      "description": "轻量 Minecraft 1.8–1.12.2 服务器。请把视距调低。"
     },
     "zh-TW": {
       "name": "Minecraft",
-      "description": "在 OneKVM 裝置上用 Cuberite 跑 Minecraft 伺服器（1.8–1.12.2）。世界資料留在裝置上，請把視距壓低。"
+      "description": "輕量 Minecraft 1.8–1.12.2 伺服器。請把視距調低。"
     }
   },
   "version": "@VERSION@",

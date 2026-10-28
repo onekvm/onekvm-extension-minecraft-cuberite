@@ -5,7 +5,7 @@
   const labels = runtime.i18n.createMessages({
     default: {
       title: 'Minecraft',
-      description: 'Lightweight Minecraft 1.8–1.12.2 server. Connect to this device on the listen port. Keep view distance low on NanoKVM.',
+      description: 'Lightweight Minecraft 1.8–1.12.2 server. Connect to this device on the listen port. Keep the view distance low.',
       enabled: 'Minecraft server',
       port: 'Listen port',
       players: 'Max players',
@@ -15,7 +15,7 @@
       checking: 'Checking…',
       listening: 'Listening',
       stopped: 'Not listening',
-      hint: 'Use a 1.12.2 (or 1.8–1.12.2) client. The world is stored in this extension’s data directory.',
+      hint: 'Use a 1.12.2 (or 1.8–1.12.2) client.',
       logTitle: 'Server log',
       logLive: 'Live',
       logOffline: 'Disconnected',
@@ -23,7 +23,7 @@
     },
     zh: {
       title: 'Minecraft',
-      description: '轻量 Minecraft 1.8–1.12.2 服务器。用监听端口连接本机。NanoKVM 上请把视距压低。',
+      description: '轻量 Minecraft 1.8–1.12.2 服务器。用监听端口连接本机。请把视距调低。',
       enabled: 'Minecraft 服务器',
       port: '监听端口',
       players: '最大玩家数',
@@ -33,7 +33,7 @@
       checking: '正在检查…',
       listening: '正在监听',
       stopped: '未监听',
-      hint: '请使用 1.12.2（或 1.8–1.12.2）客户端。世界保存在本扩展的数据目录。',
+      hint: '请使用 1.12.2（或 1.8–1.12.2）客户端。',
       logTitle: '服务器日志',
       logLive: '实时',
       logOffline: '未连接',
@@ -41,7 +41,7 @@
     },
     'zh-TW': {
       title: 'Minecraft',
-      description: '輕量 Minecraft 1.8–1.12.2 伺服器。用監聽連接埠連到本機。NanoKVM 上請把視距壓低。',
+      description: '輕量 Minecraft 1.8–1.12.2 伺服器。用監聽連接埠連到本機。請把視距調低。',
       enabled: 'Minecraft 伺服器',
       port: '監聽連接埠',
       players: '最大玩家數',
@@ -51,7 +51,7 @@
       checking: '正在檢查…',
       listening: '正在監聽',
       stopped: '未監聽',
-      hint: '請使用 1.12.2（或 1.8–1.12.2）用戶端。世界保存在本擴充的資料目錄。',
+      hint: '請使用 1.12.2（或 1.8–1.12.2）用戶端。',
       logTitle: '伺服器日誌',
       logLive: '即時',
       logOffline: '未連線',
