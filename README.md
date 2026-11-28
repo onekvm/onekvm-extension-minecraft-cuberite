@@ -25,7 +25,7 @@ Keep view distance at 4 and at most two players.
 
 Installing the package grants continuous access to userdata for world saves.
 On NanoKVM, the automatic storage policy keeps the userdata volume writable
-while this package is installed. A read-only userdata volume prevents startup.
+while the plugin is enabled. A read-only userdata volume prevents startup.
 Stopping or restarting the server waits for pending saves. A failed save
 or a stop timeout is reported by the extension host.
 
