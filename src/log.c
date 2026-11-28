@@ -14,6 +14,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <sys/un.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -25,14 +26,11 @@
 #define kLineMax 512
 #define kWsMagic "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
-static volatile sig_atomic_t g_running = 1;
-static pid_t g_child = 0;
+static volatile sig_atomic_t g_stopping;
 
 static void OnStop(int signo) {
   (void)signo;
-  g_running = 0;
-  if (g_child > 0)
-    kill(g_child, SIGTERM);
+  g_stopping = 1;
 }
 
 static bool WriteAll(int fd, const void *data, size_t length) {
@@ -374,16 +372,16 @@ int RunLogServer(const char *cuberite_binary) {
   signal(SIGPIPE, SIG_IGN);
 
   int stdout_fd = -1;
-  g_child = StartCuberite(cuberite_binary, &stdout_fd);
-  if (g_child <= 0) {
+  pid_t child = StartCuberite(cuberite_binary, &stdout_fd);
+  if (child <= 0) {
     fprintf(stderr, "start Cuberite: %s\n", strerror(errno));
     return 1;
   }
   int listen_fd = ListenLogSocket();
   if (listen_fd < 0) {
     fprintf(stderr, "listen on log.sock: %s\n", strerror(errno));
-    kill(g_child, SIGTERM);
-    waitpid(g_child, NULL, 0);
+    kill(child, SIGTERM);
+    waitpid(child, NULL, 0);
     return 1;
   }
 
@@ -394,10 +392,27 @@ int RunLogServer(const char *cuberite_binary) {
   char pending[kLineMax];
   size_t pending_len = 0;
 
-  while (g_running) {
+  bool stop_sent = false;
+  bool drain_ok = true;
+  bool pipe_open = true;
+  int status = 0;
+  while (true) {
+    if (g_stopping && !stop_sent) {
+      kill(child, SIGTERM);
+      stop_sent = true;
+    }
+    if (!pipe_open) {
+      pid_t ended = waitpid(child, &status, WNOHANG);
+      if (ended == child)
+        break;
+      if (ended < 0 && errno != EINTR) {
+        drain_ok = false;
+        break;
+      }
+    }
     struct pollfd fds[2 + kMaxClients];
-    fds[0] = (struct pollfd){.fd = listen_fd, .events = POLLIN};
-    fds[1] = (struct pollfd){.fd = stdout_fd, .events = POLLIN};
+    fds[0] = (struct pollfd){.fd = stop_sent ? -1 : listen_fd, .events = POLLIN};
+    fds[1] = (struct pollfd){.fd = pipe_open ? stdout_fd : -1, .events = POLLIN};
     for (int i = 0; i < kMaxClients; ++i)
       fds[2 + i] = (struct pollfd){.fd = clients[i],
                                    .events = clients[i] >= 0 ? POLLIN : 0};
@@ -405,18 +420,15 @@ int RunLogServer(const char *cuberite_binary) {
     if (ready < 0) {
       if (errno == EINTR)
         continue;
-      break;
-    }
-    int status = 0;
-    pid_t ended = waitpid(g_child, &status, WNOHANG);
-    if (ended == g_child) {
-      g_child = 0;
-      g_running = 0;
+      drain_ok = false;
       break;
     }
     if (fds[0].revents & POLLIN) {
       int client = accept4(listen_fd, NULL, NULL, SOCK_CLOEXEC);
       if (client >= 0) {
+        const struct timeval timeout = {.tv_sec = 1};
+        setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+        setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
         int slot = -1;
         for (int i = 0; i < kMaxClients; ++i) {
           if (clients[i] < 0) {
@@ -438,8 +450,10 @@ int RunLogServer(const char *cuberite_binary) {
       if (n <= 0) {
         if (n < 0 && (errno == EAGAIN || errno == EINTR))
           continue;
-        g_running = 0;
-        break;
+        pipe_open = false;
+        if (n < 0)
+          drain_ok = false;
+        continue;
       }
       for (ssize_t i = 0; i < n; ++i) {
         char ch = buffer[i];
@@ -471,9 +485,9 @@ int RunLogServer(const char *cuberite_binary) {
     }
   }
 
-  if (g_child > 0) {
-    kill(g_child, SIGTERM);
-    waitpid(g_child, NULL, 0);
+  if (!drain_ok) {
+    kill(child, SIGTERM);
+    while (waitpid(child, NULL, 0) < 0 && errno == EINTR) {}
   }
   for (int i = 0; i < kMaxClients; ++i) {
     if (clients[i] >= 0)
@@ -483,5 +497,20 @@ int RunLogServer(const char *cuberite_binary) {
   close(listen_fd);
   for (int i = 0; i < history.count && i < kHistory; ++i)
     free(history.lines[i]);
+  if (!drain_ok || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+    fprintf(stderr, "Cuberite did not finish successfully (status %d)\n", status);
+    return 1;
+  }
+  if (stop_sent) {
+    int data_fd = open(".", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (data_fd < 0 || syncfs(data_fd) != 0) {
+      fprintf(stderr, "sync Minecraft world data: %s\n", strerror(errno));
+      if (data_fd >= 0)
+        close(data_fd);
+      return 1;
+    }
+    close(data_fd);
+    fprintf(stderr, "Minecraft world data saved\n");
+  }
   return 0;
 }

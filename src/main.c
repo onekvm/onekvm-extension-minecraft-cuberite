@@ -17,6 +17,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <unistd.h>
 
 static const char kExtensionID[] = "minecraft-cuberite";
@@ -155,6 +156,11 @@ static bool PortOpen(int port) {
   return ok;
 }
 
+static bool DataReadOnly(const char *path) {
+  struct statvfs fs;
+  return path != NULL && statvfs(path, &fs) == 0 && (fs.f_flag & ST_RDONLY);
+}
+
 static char *ReadAll(FILE *input) {
   size_t cap = 4096;
   size_t len = 0;
@@ -226,7 +232,10 @@ static int Controller(void) {
     }
     json_object *response = json_object_new_object();
     json_object_object_add(response, "listening",
-                           json_object_new_boolean(PortOpen(settings.listen_port)));
+                           json_object_new_boolean(enabled && settings.service_enabled &&
+                                                   PortOpen(settings.listen_port)));
+    json_object_object_add(response, "data_read_only",
+                           json_object_new_boolean(DataReadOnly(getenv("ONEKVM_EXTENSION_DATA"))));
     json_object_object_add(response, "listen_port",
                            json_object_new_int(settings.listen_port));
     json_object_object_add(response, "max_players",
@@ -517,6 +526,11 @@ static int Run(void) {
 
   if (mkdir(data_dir, 0750) < 0 && errno != EEXIST) {
     fprintf(stderr, "create data directory: %s\n", strerror(errno));
+    return 1;
+  }
+  if (DataReadOnly(data_dir)) {
+    fprintf(stderr, "Minecraft needs writable userdata to save worlds: %s\n",
+            data_dir);
     return 1;
   }
   if (!SeedServer(root, data_dir, &settings))

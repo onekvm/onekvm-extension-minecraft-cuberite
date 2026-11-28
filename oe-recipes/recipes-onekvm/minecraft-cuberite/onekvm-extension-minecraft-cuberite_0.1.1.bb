@@ -10,9 +10,12 @@ PR = "r3"
 
 ONEKVM_COMPONENT_GIT_URI ??= "git://github.com/onekvm/onekvm-extension-minecraft-cuberite.git;protocol=https;branch=main"
 ONEKVM_COMPONENT_SRCREV ??= ""
+ONEKVM_CUBERITE_URI = "gitsm://github.com/cuberite/cuberite.git;protocol=https;branch=master;name=cuberite;destsuffix=cuberite"
+ONEKVM_CUBERITE_PATCH = "file://0001-Confirm-world-saves-at-shutdown.patch;patchdir=${ONEKVM_CUBERITE_SOURCE}"
 SRC_URI = "\
     ${ONEKVM_COMPONENT_GIT_URI};name=extension;destsuffix=extension \
-    gitsm://github.com/cuberite/cuberite.git;protocol=https;branch=master;name=cuberite;destsuffix=cuberite \
+    ${ONEKVM_CUBERITE_URI} \
+    ${ONEKVM_CUBERITE_PATCH} \
 "
 SRCREV_extension = "${ONEKVM_COMPONENT_SRCREV}"
 SRCREV_cuberite = "7fd3fa5c9345a3f1b949c0988c4849db00a68486"
@@ -20,6 +23,13 @@ SRCREV_FORMAT = "extension_cuberite"
 S = "${UNPACKDIR}/extension"
 
 inherit cmake pkgconfig onekvm-extension
+
+# The debug worktree supplies the extension only. Fetch pinned Cuberite too.
+SRCTREECOVEREDTASKS = ""
+python () {
+    if d.getVar("EXTERNALSRC"):
+        d.setVar("SRC_URI", "${ONEKVM_CUBERITE_URI} ${ONEKVM_CUBERITE_PATCH}")
+}
 
 DEPENDS += "json-c"
 # Cuberite is a sibling source tree rather than ${S}; extend OE's standard

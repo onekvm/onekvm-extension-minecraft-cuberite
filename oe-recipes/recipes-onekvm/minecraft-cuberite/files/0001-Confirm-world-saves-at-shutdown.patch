@@ -1,0 +1,224 @@
+From: OneKVM Project <dev@onekvm.local>
+Subject: [PATCH] Confirm world and player saves at shutdown
+
+Stop world mutations before the final save pass, wait for chunk writes and
+report save failures to the supervising process. Replace player JSON only
+after the new file was written and closed successfully.
+
+Upstream-Status: Pending
+
+diff --git a/src/Entities/Player.h b/src/Entities/Player.h
+--- a/src/Entities/Player.h
++++ b/src/Entities/Player.h
+@@ -423,7 +423,7 @@
+ 	void SetVisible( bool a_bVisible);  // tolua_export
+ 
+ 	/** Saves all player data, such as inventory, to JSON. */
+-	void SaveToDisk(void);
++	bool SaveToDisk(void);
+ 
+ 	/** Loads the player data from the save file.
+ 	Sets m_World to the world where the player will spawn, based on the stored world name or the default world by calling LoadFromFile(). */
+diff --git a/src/Entities/Player.cpp b/src/Entities/Player.cpp
+--- a/src/Entities/Player.cpp
++++ b/src/Entities/Player.cpp
+@@ -1937,7 +1937,7 @@
+ 
+ 
+ 
+-void cPlayer::SaveToDisk()
++bool cPlayer::SaveToDisk()
+ {
+ 	const auto & UUID = GetUUID();
+ 	cFile::CreateFolderRecursive(GetUUIDFolderName(UUID));
+@@ -2004,20 +2004,20 @@
+ 	auto JsonData = JsonUtils::WriteStyledString(root);
+ 	AString SourceFile = GetUUIDFileName(UUID);
+ 
+-	cFile f;
+-	if (!f.Open(SourceFile, cFile::fmWrite))
+-	{
+-		LOGWARNING("Error writing player \"%s\" to file \"%s\": cannot open file. Player will lose their progress",
+-			GetName().c_str(), SourceFile.c_str()
+-		);
+-		return;
+-	}
+-	if (f.Write(JsonData.c_str(), JsonData.size()) != static_cast<int>(JsonData.size()))
+-	{
+-		LOGWARNING("Error writing player \"%s\" to file \"%s\": cannot save data. Player will lose their progress",
+-			GetName().c_str(), SourceFile.c_str()
+-		);
+-		return;
++	auto TemporaryFile = SourceFile + ".tmp";
++	auto File = std::fopen(TemporaryFile.c_str(), "wb");
++	if (File == nullptr)
++	{
++		FLOGWARNING("Cannot open player save {}", TemporaryFile);
++		return false;
++	}
++	const bool Written = std::fwrite(JsonData.data(), 1, JsonData.size(), File) == JsonData.size();
++	const bool Closed = std::fclose(File) == 0;
++	if (!Written || !Closed || !cFile::Rename(TemporaryFile, SourceFile))
++	{
++		cFile::DeleteFile(TemporaryFile);
++		FLOGWARNING("Cannot save player data {}", SourceFile);
++		return false;
+ 	}
+ 
+ 	try
+@@ -2030,7 +2030,9 @@
+ 	catch (...)
+ 	{
+ 		LOGWARNING("Error writing player \"%s\" statistics to file", GetName().c_str());
+-	}
++		return false;
++	}
++	return true;
+ }
+ 
+ 
+diff --git a/src/World.h b/src/World.h
+--- a/src/World.h
++++ b/src/World.h
+@@ -780,7 +780,7 @@
+ 
+ 	/** Stops threads that belong to this world (part of deinit).
+ 	a_DeadlockDetect is used for tracking this world's age, detecting a possible deadlock. */
+-	void Stop(cDeadlockDetect & a_DeadlockDetect);
++	bool Stop(cDeadlockDetect & a_DeadlockDetect);
+ 
+ 	/** Processes the blocks queued for ticking with a delay (m_BlockTickQueue[]) */
+ 	void TickQueuedBlocks(void);
+diff --git a/src/World.cpp b/src/World.cpp
+--- a/src/World.cpp
++++ b/src/World.cpp
+@@ -998,7 +998,7 @@
+ 
+ 
+ 
+-void cWorld::Stop(cDeadlockDetect & a_DeadlockDetect)
++bool cWorld::Stop(cDeadlockDetect & a_DeadlockDetect)
+ {
+ 	// Write settings to file; these are all plugin changeable values - keep updated!
+ 	cIniFile IniFile;
+@@ -1019,13 +1019,21 @@
+ 		IniFile.SetValueI("General", "Weather", static_cast<int>(m_Weather));
+ 		IniFile.SetValueI("General", "TimeInTicks", GetWorldDate().count());
+ 		IniFile.SetValueI("General", "WorldAgeMS", static_cast<Int64>(m_WorldAge.count()));
+-	IniFile.WriteFile(m_IniFileName);
++	bool Saved = IniFile.WriteFile(m_IniFileName);
+ 
+ 	m_TickThread.Stop();
+ 	m_Lighting.Stop();
+ 	m_Generator.Stop();
+ 	m_ChunkSender.Stop();
+-	m_Storage.Stop();  // Waits for thread to finish
++
++	// No game, light or generation work can dirty data after this save.
++	for (const auto Player : m_Players)
++	{
++		Saved = Player->SaveToDisk() && Saved;
++	}
++	SaveAllChunks();
++	m_Storage.Stop();  // Waits for chunk writes to finish
++	Saved = !m_Storage.HasSaveFailure() && Saved;
+ 
+ 	a_DeadlockDetect.UntrackCriticalSection(m_CSTasks);
+ 	m_ChunkMap.UntrackInDeadlockDetect(a_DeadlockDetect);
+@@ -1038,6 +1046,7 @@
+ 
+ 		m_MapManager.SaveMapData();
+ 	}
++	return Saved;
+ }
+ 
+ 
+diff --git a/src/WorldStorage/WorldStorage.h b/src/WorldStorage/WorldStorage.h
+--- a/src/WorldStorage/WorldStorage.h
++++ b/src/WorldStorage/WorldStorage.h
+@@ -71,6 +71,7 @@
+ 	void WaitForFinish(void);
+ 	void WaitForLoadQueueEmpty(void);
+ 	void WaitForSaveQueueEmpty(void);
++	bool HasSaveFailure() const { return m_SaveFailed; }
+ 
+ 	size_t GetLoadQueueLength(void);
+ 	size_t GetSaveQueueLength(void);
+@@ -82,6 +83,7 @@
+ 
+ 	cQueue<cChunkCoords> m_LoadQueue;
+ 	cQueue<cChunkCoords> m_SaveQueue;
++	bool m_SaveFailed = false;  // Read only after Stop has joined the storage thread.
+ 
+ 	/** All the storage schemas (all used for loading) */
+ 	cWSSchemaList m_Schemas;
+diff --git a/src/WorldStorage/WorldStorage.cpp b/src/WorldStorage/WorldStorage.cpp
+--- a/src/WorldStorage/WorldStorage.cpp
++++ b/src/WorldStorage/WorldStorage.cpp
+@@ -262,6 +262,10 @@
+ 		{
+ 			m_World->MarkChunkSaved(ToSave.m_ChunkX, ToSave.m_ChunkZ);
+ 		}
++		else
++		{
++			m_SaveFailed = true;
++		}
+ 	}
+ 
+ 	return true;
+diff --git a/src/Root.h b/src/Root.h
+--- a/src/Root.h
++++ b/src/Root.h
+@@ -244,7 +244,7 @@
+ 	void StartWorlds(cDeadlockDetect & a_DeadlockDetect);
+ 
+ 	/** Stops each world's threads, so that it's safe to unload them */
+-	void StopWorlds(cDeadlockDetect & a_DeadlockDetect);
++	bool StopWorlds(cDeadlockDetect & a_DeadlockDetect);
+ 
+ 	static cRoot * s_Root;
+ 
+diff --git a/src/Root.cpp b/src/Root.cpp
+--- a/src/Root.cpp
++++ b/src/Root.cpp
+@@ -228,7 +228,7 @@
+ 	dd.Stop();
+ 
+ 	LOGD("Stopping world threads...");
+-	StopWorlds(dd);
++	const bool Saved = StopWorlds(dd);
+ 
+ 	LOGD("Stopping authenticator...");
+ 	m_Authenticator.Stop();
+@@ -247,6 +247,10 @@
+ 	LOG("Cleaning up...");
+ 	delete m_Server; m_Server = nullptr;
+ 
++	if (!Saved)
++	{
++		throw std::runtime_error("could not save all Minecraft world and player data");
++	}
+ 	LOG("Shutdown successful!");
+ 	LOG("--- Stopped Log ---");
+ 
+@@ -441,12 +445,14 @@
+ 
+ 
+ 
+-void cRoot::StopWorlds(cDeadlockDetect & a_DeadlockDetect)
+-{
+-	for (auto & Entry : m_WorldsByName)
+-	{
+-		Entry.second.Stop(a_DeadlockDetect);
+-	}
++bool cRoot::StopWorlds(cDeadlockDetect & a_DeadlockDetect)
++{
++	bool Saved = true;
++	for (auto & Entry : m_WorldsByName)
++	{
++		Saved = Entry.second.Stop(a_DeadlockDetect) && Saved;
++	}
++	return Saved;
+ }
+ 
+ 

@@ -15,6 +15,7 @@
       checking: 'Checking…',
       listening: 'Listening',
       stopped: 'Not listening',
+      readOnly: 'Userdata is read-only. Minecraft needs write access to save worlds.',
       hint: 'Use a 1.12.2 (or 1.8–1.12.2) client.',
       logTitle: 'Server log',
       logLive: 'Live',
@@ -33,6 +34,7 @@
       checking: '正在检查…',
       listening: '正在监听',
       stopped: '未监听',
+      readOnly: '用户数据当前为只读。Minecraft 需要写入权限才能保存世界。',
       hint: '请使用 1.12.2（或 1.8–1.12.2）客户端。',
       logTitle: '服务器日志',
       logLive: '实时',
@@ -51,6 +53,7 @@
       checking: '正在檢查…',
       listening: '正在監聽',
       stopped: '未監聽',
+      readOnly: '使用者資料目前為唯讀。Minecraft 需要寫入權限才能儲存世界。',
       hint: '請使用 1.12.2（或 1.8–1.12.2）用戶端。',
       logTitle: '伺服器日誌',
       logLive: '即時',
@@ -178,6 +181,7 @@
         try {
           const response = await props.host.invoke('status', {})
           result.value = response && response.listening ? labels.listening : labels.stopped
+          if (response && response.data_read_only) error.value = labels.readOnly
         } catch (reason) {
           error.value = reason instanceof Error ? reason.message : String(reason)
         } finally {

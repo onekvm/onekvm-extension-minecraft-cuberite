@@ -23,6 +23,12 @@ Keep view distance at 4 and at most two players.
 - One overworld, Core plugin only, spawn pregeneration off
 - World and `settings.ini` persist under `$ONEKVM_EXTENSION_DATA`
 
+Installing the package grants continuous access to userdata for world saves.
+On NanoKVM, the automatic storage policy keeps the userdata volume writable
+while this package is installed. A read-only userdata volume prevents startup.
+Stopping or restarting the server waits for pending saves. A failed save
+or a stop timeout is reported by the extension host.
+
 ## Build
 
 Host tests do not need the Cuberite tree:

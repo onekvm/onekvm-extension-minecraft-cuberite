@@ -1,5 +1,5 @@
 {
-  "manifest_version": 1,
+  "manifest_version": 2,
   "id": "minecraft-cuberite",
   "i18n": {
     "default": {
@@ -22,7 +22,7 @@
   "author": "OneKVM",
   "homepage": "https://github.com/onekvm/onekvm-extension-minecraft-cuberite",
   "entrypoint": "bin/onekvm-minecraft-cuberite",
-  "permissions": ["network"],
+  "permissions": ["network", "storage-continuous-write"],
   "capabilities": [],
   "default_enabled": false,
   "services": [{
@@ -55,6 +55,7 @@
     "arguments": ["--controller"],
     "timeout_seconds": 5
   },
+  "stop_timeout_seconds": 20,
   "routes": [
     {"path": "log", "backend": "unix", "socket": "log.sock", "auth": "session"}
   ],

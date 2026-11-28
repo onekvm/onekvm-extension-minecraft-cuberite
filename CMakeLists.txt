@@ -32,6 +32,12 @@ if(ONEKVM_CUBERITE_SOURCE)
   # Cuberite does add_executable(${CMAKE_PROJECT_NAME}). Nesting it would
   # name the server after this extension project. Keep a separate cmake tree.
   set(_cuberite_bin "${CMAKE_BINARY_DIR}/cuberite/Server/Cuberite")
+  set(_cuberite_arch_flags "")
+  if(ONEKVM_EXTENSION_ARCH STREQUAL "riscv64")
+    # Key generation in bundled mbedTLS stalled with the C906 ISA tuning.
+    # Keep Cuberite and its bundled libraries on standard RV64GC instructions.
+    set(_cuberite_arch_flags " -march=rv64gc")
+  endif()
   set(_cuberite_args
     -S "${ONEKVM_CUBERITE_SOURCE}"
     -B "${CMAKE_BINARY_DIR}/cuberite"
@@ -43,8 +49,8 @@ if(ONEKVM_CUBERITE_SOURCE)
     -DBUILD_TOOLS=OFF
     -DBUILD_UNSTABLE_TOOLS=OFF
     -DSELF_TEST=OFF
-    "-DCMAKE_C_FLAGS=${CMAKE_C_FLAGS}"
-    "-DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}"
+    "-DCMAKE_C_FLAGS=${CMAKE_C_FLAGS}${_cuberite_arch_flags}"
+    "-DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS}${_cuberite_arch_flags}"
     "-DCMAKE_EXE_LINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS} -Wl,-z,stack-size=1048576"
     "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
     "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
