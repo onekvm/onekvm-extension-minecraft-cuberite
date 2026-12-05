@@ -40,7 +40,7 @@ ctest --test-dir build --output-on-failure
 ```
 
 The OpenEmbedded recipe builds Cuberite and installs it as `server/Cuberite`.
-SG2002 builds inherit `-mno-fence-tso` from `onekvm-extension.bbclass`.
+SG2002 builds get `-mno-fence-tso` from the NanoKVM machine tune.
 
 ## Install and enable
 
