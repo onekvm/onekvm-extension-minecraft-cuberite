@@ -36,7 +36,7 @@ ctest --test-dir build --output-on-failure
 ```
 
 OpenEmbedded 配方会编译 Cuberite，并安装为 `server/Cuberite`。SG2002
-构建从 `onekvm-extension.bbclass` 继承 `-mno-fence-tso`。
+构建从 NanoKVM 机型调优获得 `-mno-fence-tso`。
 
 ## 安装与启用
 
