@@ -1,4 +1,4 @@
-From: OneKVM Project <dev@onekvm.local>
+From: OneKVM Project <223006751+lowtech-guy@users.noreply.github.com>
 Subject: [PATCH] Confirm world and player saves at shutdown
 
 Stop world mutations before the final save pass, wait for chunk writes and
